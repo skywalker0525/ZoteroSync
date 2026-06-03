@@ -58,21 +58,22 @@ Each computer must have:
 - ZotMoov installed and enabled
 - linked attachment base directory set to local `ZoteroSync\ZoteroPapers`
 
-`Apply_Zotero_OneDrive_Setup.ps1` configures the local Zotero profile. `Verify_Zotero_OneDrive_Setup.ps1` checks that the profile is ready. `Test_Zotero_Runtime_Smoke.ps1` starts Zotero if needed and verifies that the local Connector server is responding, My Library is available, and ZotMoov is registered and enabled.
+`Apply_Zotero_OneDrive_Setup.ps1` configures the local Zotero profile. `Verify_Zotero_OneDrive_Setup.ps1` checks that the profile is ready. `Test_Zotero_Runtime_Smoke.ps1` starts Zotero if needed and verifies that the local Connector server is responding, My Library is available, and ZotMoov is registered and enabled. `Test_ZoteroSync_Acceptance_Precheck.ps1` runs both local checks and writes an ignored machine-specific report with the Git commit, PDF folder, PDF count, and check output.
 
 ## Test Procedure
 
 Test A to B:
 
-1. On computer A, open Zotero.
-2. Create or select any My Library collection.
-3. Save one paper with the Chrome Zotero Connector.
-4. Confirm the PDF appears in `ZoteroSync\ZoteroPapers`.
-5. Click Zotero sync.
-6. On computer B, wait for OneDrive sync.
-7. Run `Test_Zotero_Runtime_Smoke.ps1`.
-8. Open Zotero and click sync.
-9. Confirm the collection item appears and the PDF opens.
+1. On computer A, run `Test_ZoteroSync_Acceptance_Precheck.ps1 -ComputerRole A`.
+2. On computer A, open Zotero.
+3. Create or select any My Library collection.
+4. Save one paper with the Chrome Zotero Connector.
+5. Confirm the PDF appears in `ZoteroSync\ZoteroPapers`.
+6. Click Zotero sync.
+7. On computer B, wait for OneDrive sync.
+8. Run `Test_ZoteroSync_Acceptance_Precheck.ps1 -ComputerRole B`.
+9. Open Zotero and click sync.
+10. Confirm the collection item appears and the PDF opens.
 
 Test B to A by repeating the same steps in the opposite direction.
 

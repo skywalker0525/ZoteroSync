@@ -33,6 +33,7 @@ OneDrive
     |   `-- ZoteroSyncSetup.Tests.ps1
     |-- Apply_Zotero_OneDrive_Setup.ps1
     |-- Test_Zotero_Runtime_Smoke.ps1
+    |-- Test_ZoteroSync_Acceptance_Precheck.ps1
     |-- Verify_Zotero_OneDrive_Setup.ps1
     |-- zotero-onedrive-settings.json
     |-- Zotero_Second_Computer_Setup.md
@@ -95,9 +96,15 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "<LOCAL_ONEDRIVE_ROOT>\Z
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "<LOCAL_ONEDRIVE_ROOT>\ZoteroSync\Test_Zotero_Runtime_Smoke.ps1"
 ```
 
-8. Open Zotero.
-9. Log in to the same zotero.org account.
-10. Enable Zotero automatic sync for library data.
+8. Run the acceptance precheck:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "<LOCAL_ONEDRIVE_ROOT>\ZoteroSync\Test_ZoteroSync_Acceptance_Precheck.ps1" -ComputerRole B
+```
+
+9. Open Zotero.
+10. Log in to the same zotero.org account.
+11. Enable Zotero automatic sync for library data.
 
 ## Daily Automatic Use
 
@@ -137,6 +144,14 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\Test_Zotero_Runtime_S
 ```
 
 This starts Zotero if needed, confirms the local Connector server responds, confirms My Library is available for item/file saves, and confirms ZotMoov is registered and enabled.
+
+Create a local acceptance report:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\Test_ZoteroSync_Acceptance_Precheck.ps1" -ComputerRole B
+```
+
+Use `-ComputerRole A` on the first computer. Reports are written to `AcceptanceReports` and ignored by Git.
 
 ## If ZotMoov Does Not Appear
 

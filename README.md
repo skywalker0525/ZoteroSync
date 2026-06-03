@@ -77,7 +77,13 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "<LOCAL_ONEDRIVE_ROOT>\Z
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "<LOCAL_ONEDRIVE_ROOT>\ZoteroSync\Test_Zotero_Runtime_Smoke.ps1"
 ```
 
-8. Open Zotero, sign in to the same zotero.org account, and enable automatic sync.
+8. Run the acceptance precheck:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "<LOCAL_ONEDRIVE_ROOT>\ZoteroSync\Test_ZoteroSync_Acceptance_Precheck.ps1" -ComputerRole B
+```
+
+9. Open Zotero, sign in to the same zotero.org account, and enable automatic sync.
 
 ## Daily Use
 
@@ -128,6 +134,14 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\Test_Zotero_Runtime_S
 
 The smoke test starts Zotero if needed, pings the local Zotero Connector server, confirms My Library is available, and confirms ZotMoov is registered and enabled.
 
+Run the acceptance precheck on each computer:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\Test_ZoteroSync_Acceptance_Precheck.ps1" -ComputerRole A
+```
+
+Use `-ComputerRole B` on the other computer. The precheck runs the setup verifier and runtime smoke test, records the Git commit under test, and writes a local ignored report under `AcceptanceReports`.
+
 ## Test The Workflow
 
 On computer A:
@@ -146,6 +160,14 @@ On computer B:
 4. Open the PDF from Zotero.
 
 Repeat in the opposite direction to confirm both computers can add papers.
+
+Before and after the manual paper-save test, run:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\Test_ZoteroSync_Acceptance_Precheck.ps1" -ComputerRole A
+```
+
+Run the same command with `-ComputerRole B` on the second computer. This gives a local evidence file for each side while keeping reports out of Git.
 
 ## Important Rules
 

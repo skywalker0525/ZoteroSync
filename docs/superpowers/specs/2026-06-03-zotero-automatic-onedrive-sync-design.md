@@ -20,10 +20,12 @@ The user opens Zotero and saves papers through the Chrome Zotero Connector. The 
 
 `Test_Zotero_Runtime_Smoke.ps1` validates the runtime path after setup. It starts Zotero if needed, pings the local Zotero Connector server, verifies that My Library is available through the Connector target list, and confirms ZotMoov is registered and enabled.
 
+`Test_ZoteroSync_Acceptance_Precheck.ps1` records local acceptance evidence for each computer. It runs the setup verifier and runtime smoke test, records the Git commit under test, records the local PDF folder and PDF count, and writes a machine-specific JSON report under `AcceptanceReports`.
+
 ## Non-Goals
 
 Existing standalone PDFs in OneDrive are not backfilled into Zotero automatically. Group library linked-file workflows are not the primary target. The Zotero database is not synced through OneDrive.
 
 ## Test Strategy
 
-PowerShell tests cover the setup module's pure behavior: profile detection, managed preference replacement, addon-cache reset, addon registration parsing, empty PDF folder support, and runtime smoke-test script coverage. Runtime verification checks the real local Zotero profile and Connector server. End-to-end workflow testing requires two computers or a second configured Zotero environment.
+PowerShell tests cover the setup module's pure behavior: profile detection, managed preference replacement, addon-cache reset, addon registration parsing, empty PDF folder support, runtime smoke-test script coverage, and acceptance precheck script coverage. Runtime verification checks the real local Zotero profile and Connector server. End-to-end workflow testing requires two computers or a second configured Zotero environment.

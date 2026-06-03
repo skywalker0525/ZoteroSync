@@ -170,6 +170,21 @@ user_pref("extensions.unrelated.keep", true);
       Assert-True -Condition ($content -match 'zotmoov@wileyy\.com') -Message 'Runtime smoke test must verify ZotMoov registration.'
       Assert-True -Condition ($content -match 'My Library') -Message 'Runtime smoke test must verify My Library targets.'
     }
+  },
+  @{
+    Name = 'Acceptance precheck script records local readiness without tracking reports'
+    Run = {
+      $scriptPath = Join-Path $repoRoot 'Test_ZoteroSync_Acceptance_Precheck.ps1'
+      Assert-True -Condition (Test-Path -LiteralPath $scriptPath) -Message 'Acceptance precheck script is missing.'
+      $content = Get-Content -LiteralPath $scriptPath -Raw
+      Assert-True -Condition ($content -match 'Verify_Zotero_OneDrive_Setup\.ps1') -Message 'Acceptance precheck must run setup verifier.'
+      Assert-True -Condition ($content -match 'Test_Zotero_Runtime_Smoke\.ps1') -Message 'Acceptance precheck must run runtime smoke test.'
+      Assert-True -Condition ($content -match 'git rev-parse HEAD') -Message 'Acceptance precheck must record the Git commit under test.'
+      Assert-True -Condition ($content -match 'AcceptanceReports') -Message 'Acceptance precheck must write a local report.'
+
+      $gitignore = Get-Content -LiteralPath (Join-Path $repoRoot '.gitignore') -Raw
+      Assert-True -Condition ($gitignore -match 'AcceptanceReports/') -Message 'Acceptance reports must be ignored by Git.'
+    }
   }
 )
 

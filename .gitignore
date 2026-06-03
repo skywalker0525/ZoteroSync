@@ -14,3 +14,6 @@ Thumbs.db
 desktop.ini
 .DS_Store
 *.lnk
+
+# Local acceptance-test reports are machine-specific evidence, not source.
+AcceptanceReports/
