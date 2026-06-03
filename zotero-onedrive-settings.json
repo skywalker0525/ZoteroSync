@@ -1,0 +1,47 @@
+{
+  "name": "Zotero OneDrive Linked Attachments",
+  "version": 1,
+  "createdOn": "2026-06-03",
+  "purpose": "Use Zotero official sync for library data and OneDrive for linked PDF attachment files. ZotMoov moves PDFs saved by the Chrome Connector into OneDrive automatically.",
+  "doNotSyncWithOneDrive": [
+    "zotero.sqlite",
+    "The whole Zotero data directory"
+  ],
+  "oneDriveRelativeRoot": "ZoteroSync",
+  "linkedAttachmentBaseDirectoryRelativeToOneDrive": "ZoteroSync\\ZoteroPapers",
+  "linkedPdfFolderName": "ZoteroPapers",
+  "firstComputer": {
+    "zoteroDataDirectory": "C:\\Users\\ROG\\Zotero",
+    "oneDriveRoot": "D:\\OneDrive - The University of Hong Kong - Connect",
+    "linkedAttachmentBaseDirectory": "D:\\OneDrive - The University of Hong Kong - Connect\\ZoteroSync\\ZoteroPapers",
+    "zoteroProfileUserJs": "C:\\Users\\ROG\\AppData\\Roaming\\Zotero\\Zotero\\Profiles\\9mp735jv.default\\user.js"
+  },
+  "zoteroPreference": {
+    "preferenceName": "extensions.zotero.baseAttachmentPath",
+    "valueOnFirstComputer": "D:\\OneDrive - The University of Hong Kong - Connect\\ZoteroSync\\ZoteroPapers",
+    "valueOnOtherComputers": "<LOCAL_ONEDRIVE_ROOT>\\ZoteroSync\\ZoteroPapers"
+  },
+  "zotMoov": {
+    "pluginId": "zotmoov@wileyy.com",
+    "version": "1.2.29",
+    "installerRelativePath": "installers\\zotmoov-1.2.29-fx.xpi",
+    "preferences": {
+      "extensions.zotmoov.dst_dir": "<LOCAL_ONEDRIVE_ROOT>\\ZoteroSync\\ZoteroPapers",
+      "extensions.zotmoov.attach_search_dir": "<LOCAL_ONEDRIVE_ROOT>\\ZoteroSync\\ZoteroPapers",
+      "extensions.zotmoov.enable_automove": true,
+      "extensions.zotmoov.file_behavior": "move",
+      "extensions.zotmoov.enable_subdir_move": false,
+      "extensions.zotmoov.allowed_fileext": "[\"pdf\",\"epub\",\"docx\",\"djvu\"]",
+      "extensions.zotmoov.auto_process_delay": 5000,
+      "extensions.zotmoov.process_synced_files": false,
+      "extensions.zotmoov.add_zotmoov_tag": true,
+      "extensions.zotmoov.tag_str": "zotmoov",
+      "extensions.zotmoov.prune_empty_dir": true
+    }
+  },
+  "secondComputerInstructions": {
+    "summary": "Locate the local OneDrive ZoteroSync folder, install ZotMoov into the active Zotero profile, then set extensions.zotero.baseAttachmentPath and ZotMoov auto-move preferences in user.js.",
+    "setupDocument": "Zotero_Second_Computer_Setup.md",
+    "setupScript": "Apply_Zotero_OneDrive_Setup.ps1"
+  }
+}

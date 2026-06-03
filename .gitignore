@@ -1,0 +1,16 @@
+# PDFs and paper files are synced by OneDrive, not Git.
+ZoteroPapers/*
+!ZoteroPapers/.gitkeep
+
+# Zotero databases and local backups should never be committed.
+*.sqlite
+*.sqlite-*
+*.bak
+*.backup*
+*.tmp
+
+# OS and sync metadata.
+Thumbs.db
+desktop.ini
+.DS_Store
+*.lnk
