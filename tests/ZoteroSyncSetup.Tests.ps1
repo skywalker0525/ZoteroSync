@@ -104,11 +104,23 @@ user_pref("extensions.unrelated.keep", true);
         foreach ($name in @('extensions.json','addonStartup.json.lz4','compatibility.ini')) {
           Set-Content -LiteralPath (Join-Path $root $name) -Value $name -Encoding UTF8
         }
+        @'
+user_pref("extensions.lastAppBuildId", "old-build");
+user_pref("extensions.lastAppVersion", "old-version");
+user_pref("extensions.unrelated.keep", true);
+'@ | Set-Content -LiteralPath (Join-Path $root 'prefs.js') -Encoding UTF8
+
         Reset-ZoteroAddonCache -ProfileDir $root -BackupStamp 'test'
         foreach ($name in @('extensions.json','addonStartup.json.lz4','compatibility.ini')) {
           Assert-True -Condition (-not (Test-Path -LiteralPath (Join-Path $root $name))) -Message "$name should be moved away for rescan."
           Assert-True -Condition (Test-Path -LiteralPath (Join-Path $root "$name.backup-zotero-onedrive-test")) -Message "$name backup missing."
         }
+
+        $prefsContent = Get-Content -LiteralPath (Join-Path $root 'prefs.js') -Raw
+        Assert-True -Condition ($prefsContent -notmatch 'extensions\.lastAppBuildId') -Message 'Last app build id should be removed for extension rescan.'
+        Assert-True -Condition ($prefsContent -notmatch 'extensions\.lastAppVersion') -Message 'Last app version should be removed for extension rescan.'
+        Assert-True -Condition ($prefsContent -match 'extensions\.unrelated\.keep') -Message 'Unrelated prefs should be preserved.'
+        Assert-True -Condition (Test-Path -LiteralPath (Join-Path $root 'prefs.js.backup-zotero-onedrive-test')) -Message 'prefs.js backup missing.'
       }
       finally {
         Remove-Item -LiteralPath $root -Recurse -Force

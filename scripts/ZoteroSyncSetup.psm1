@@ -126,6 +126,15 @@ function Reset-ZoteroAddonCache {
       Move-Item -LiteralPath $path -Destination "$path.backup-zotero-onedrive-$BackupStamp" -Force
     }
   }
+
+  $prefsJs = Join-Path $ProfileDir 'prefs.js'
+  if (Test-Path -LiteralPath $prefsJs) {
+    Copy-Item -LiteralPath $prefsJs -Destination "$prefsJs.backup-zotero-onedrive-$BackupStamp" -Force
+    $remainingPrefs = Get-Content -LiteralPath $prefsJs | Where-Object {
+      $_ -notmatch '^user_pref\("extensions\.lastApp(BuildId|Version)"'
+    }
+    $remainingPrefs | Set-Content -LiteralPath $prefsJs -Encoding UTF8
+  }
 }
 
 function Get-ZoteroAddonRegistration {
@@ -195,7 +204,10 @@ function Get-ZoteroSyncStatus {
     [Parameter(Mandatory=$true)][string]$AddonId
   )
 
-  $pluginPath = Join-Path (Join-Path $ProfileDir 'extensions') ($AddonId + '.xpi')
+  $extensionsDir = Join-Path $ProfileDir 'extensions'
+  $pluginXpiPath = Join-Path $extensionsDir ($AddonId + '.xpi')
+  $pluginProxyPath = Join-Path $extensionsDir $AddonId
+  $pluginPath = if (Test-Path -LiteralPath $pluginXpiPath) { $pluginXpiPath } else { $pluginProxyPath }
   $userJs = Join-Path $ProfileDir 'user.js'
   $addon = Get-ZoteroAddonRegistration -ProfileDir $ProfileDir -AddonId $AddonId
 
@@ -204,7 +216,8 @@ function Get-ZoteroSyncStatus {
     LinkedAttachmentBaseDirectory = $LinkedAttachmentBaseDirectory
     LinkedAttachmentBaseDirectoryExists = Test-Path -LiteralPath $LinkedAttachmentBaseDirectory
     PluginPath = $pluginPath
-    PluginFileExists = Test-Path -LiteralPath $pluginPath
+    PluginFileExists = (Test-Path -LiteralPath $pluginXpiPath) -or (Test-Path -LiteralPath $pluginProxyPath)
+    PluginInstallKind = if (Test-Path -LiteralPath $pluginXpiPath) { 'xpi' } elseif (Test-Path -LiteralPath $pluginProxyPath) { 'source-proxy' } else { $null }
     UserJs = $userJs
     UserJsExists = Test-Path -LiteralPath $userJs
     BasePathPreferenceLines = if (Test-Path -LiteralPath $userJs) { (Select-String -LiteralPath $userJs -Pattern 'extensions\.zotero\.baseAttachmentPath' | Measure-Object).Count } else { 0 }
