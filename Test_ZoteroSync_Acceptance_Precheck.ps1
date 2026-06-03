@@ -43,7 +43,7 @@ $pdfCount = if (Test-Path -LiteralPath $pdfDir) {
 
 $gitCommit = (& git rev-parse HEAD).Trim()
 $gitRemote = (& git remote get-url origin).Trim()
-$gitStatus = (& git status --short).Trim()
+$gitStatus = (@(& git status --short) -join "`n").Trim()
 
 $checks = @()
 $checks += Invoke-CheckedScript -Name 'Setup verifier' -Path $verifyScript

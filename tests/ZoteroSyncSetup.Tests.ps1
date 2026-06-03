@@ -180,6 +180,7 @@ user_pref("extensions.unrelated.keep", true);
       Assert-True -Condition ($content -match 'Verify_Zotero_OneDrive_Setup\.ps1') -Message 'Acceptance precheck must run setup verifier.'
       Assert-True -Condition ($content -match 'Test_Zotero_Runtime_Smoke\.ps1') -Message 'Acceptance precheck must run runtime smoke test.'
       Assert-True -Condition ($content -match 'git rev-parse HEAD') -Message 'Acceptance precheck must record the Git commit under test.'
+      Assert-True -Condition ($content -notmatch '\(& git status --short\)\.Trim\(\)') -Message 'Acceptance precheck must handle an empty git status output.'
       Assert-True -Condition ($content -match 'AcceptanceReports') -Message 'Acceptance precheck must write a local report.'
 
       $gitignore = Get-Content -LiteralPath (Join-Path $repoRoot '.gitignore') -Raw
