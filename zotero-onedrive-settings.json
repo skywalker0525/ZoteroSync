@@ -1,8 +1,8 @@
 {
   "name": "Zotero OneDrive Linked Attachments",
-  "version": 1,
+  "version": 2,
   "createdOn": "2026-06-03",
-  "purpose": "Use Zotero official sync for library data and OneDrive for linked PDF attachment files. ZotMoov moves PDFs saved by the Chrome Connector into OneDrive automatically.",
+  "purpose": "Use Zotero official sync for library data and collection membership, OneDrive for linked attachment files, and ZotMoov to move newly saved attachments into OneDrive automatically.",
   "doNotSyncWithOneDrive": [
     "zotero.sqlite",
     "The whole Zotero data directory"
@@ -40,8 +40,13 @@
     }
   },
   "secondComputerInstructions": {
-    "summary": "Locate the local OneDrive ZoteroSync folder, install ZotMoov into the active Zotero profile, then set extensions.zotero.baseAttachmentPath and ZotMoov auto-move preferences in user.js.",
+    "summary": "Locate the local OneDrive ZoteroSync folder, install and register ZotMoov in the active Zotero profile, set extensions.zotero.baseAttachmentPath and ZotMoov auto-move preferences in user.js, then verify the setup.",
     "setupDocument": "Zotero_Second_Computer_Setup.md",
-    "setupScript": "Apply_Zotero_OneDrive_Setup.ps1"
+    "setupScript": "Apply_Zotero_OneDrive_Setup.ps1",
+    "verificationScript": "Verify_Zotero_OneDrive_Setup.ps1"
+  },
+  "dailyUse": {
+    "summary": "Open Zotero, save a paper with the Chrome Zotero Connector into any My Library collection, then let Zotero sync metadata and OneDrive sync the moved PDF.",
+    "oldPdfBackfill": false
   }
 }

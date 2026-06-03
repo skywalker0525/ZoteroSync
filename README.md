@@ -1,105 +1,145 @@
 # ZoteroSync
 
-ZoteroSync is the local OneDrive workflow for using Zotero on multiple Windows computers.
+ZoteroSync is a Windows setup for using one Zotero library on multiple computers while storing PDFs in OneDrive.
 
-It combines:
+After setup on each computer, daily use is automatic:
 
-- Zotero official sync for library metadata, collections, notes, tags, and linked attachment records.
-- OneDrive for the actual PDF files.
-- ZotMoov for automatically moving PDFs saved by the Chrome Zotero Connector into OneDrive.
+1. Open Zotero.
+2. Save a paper with the Chrome Zotero Connector into any Zotero collection.
+3. ZotMoov moves the PDF into `ZoteroSync\ZoteroPapers` and converts the attachment to a linked file.
+4. Zotero syncs the item, collection membership, notes, tags, and linked-attachment record through zotero.org.
+5. OneDrive syncs the actual PDF file to the other computer.
+
+This works for new papers added on either computer. Existing PDFs that are only sitting in OneDrive are not backfilled into Zotero automatically.
 
 ## Folder Layout
 
 ```text
 ZoteroSync
-├─ ZoteroPapers
-├─ installers
-│  └─ zotmoov-1.2.29-fx.xpi
-├─ Apply_Zotero_OneDrive_Setup.ps1
-├─ zotero-onedrive-settings.json
-├─ Zotero_Second_Computer_Setup.md
-└─ README.md
+|-- ZoteroPapers
+|-- installers
+|   `-- zotmoov-1.2.29-fx.xpi
+|-- scripts
+|   `-- ZoteroSyncSetup.psm1
+|-- tests
+|   `-- ZoteroSyncSetup.Tests.ps1
+|-- Apply_Zotero_OneDrive_Setup.ps1
+|-- Verify_Zotero_OneDrive_Setup.ps1
+|-- zotero-onedrive-settings.json
+|-- Zotero_Second_Computer_Setup.md
+`-- README.md
 ```
 
-## Current Local Paths
+## What Syncs
 
-```text
-OneDrive root:
-D:\OneDrive - The University of Hong Kong - Connect
+Zotero official sync handles:
 
-PDF folder:
-D:\OneDrive - The University of Hong Kong - Connect\ZoteroSync\ZoteroPapers
+- paper items
+- collection membership
+- notes
+- tags
+- linked attachment records
 
-Zotero data directory:
-C:\Users\ROG\Zotero
+OneDrive handles:
 
-Zotero profile:
-C:\Users\ROG\AppData\Roaming\Zotero\Zotero\Profiles\9mp735jv.default
-```
+- PDF, EPUB, DOCX, and DJVU files moved into `ZoteroSync\ZoteroPapers`
 
-## Daily Use
+GitHub handles:
 
-Keep Zotero open when saving papers with the Chrome Zotero Connector.
+- setup scripts
+- documentation
+- the ZotMoov installer
+- test code
 
-Expected flow:
+GitHub does not track PDFs.
 
-```text
-Chrome Connector saves paper
--> Zotero creates the item and downloads the PDF
--> ZotMoov moves the PDF to ZoteroSync\ZoteroPapers
--> Zotero changes the attachment into a linked file
--> OneDrive syncs the PDF to other computers
-```
+## Setup On Each Computer
 
-## Second Computer Setup
-
-On another Windows computer:
-
-1. Sign in to the same OneDrive account.
-2. Let the `ZoteroSync` folder finish syncing.
-3. Install or open Zotero once, then close Zotero.
-4. Run:
+1. Install Zotero and open it once, then close Zotero.
+2. Sign in to the same OneDrive account and make sure this folder exists locally.
+3. Run:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "<LOCAL_ONEDRIVE_ROOT>\ZoteroSync\Apply_Zotero_OneDrive_Setup.ps1"
 ```
 
-Then open Zotero, sign in to the same zotero.org account, and enable automatic Zotero sync.
+4. Open Zotero once so it can rescan installed extensions.
+5. Close Zotero.
+6. Run:
 
-More detail is in `Zotero_Second_Computer_Setup.md`.
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "<LOCAL_ONEDRIVE_ROOT>\ZoteroSync\Verify_Zotero_OneDrive_Setup.ps1"
+```
 
-## What Git Tracks
+7. Open Zotero, sign in to the same zotero.org account, and enable automatic sync.
 
-This Git repository tracks:
+## Daily Use
 
-- setup scripts
-- settings JSON
-- documentation
-- the ZotMoov installer
-- folder placeholders
+Keep Zotero open while saving papers with the Chrome Zotero Connector.
 
-It does not track the paper PDFs. PDFs are synced by OneDrive, not Git.
+You can save into any collection. The collection is synced by Zotero; the PDF is synced by OneDrive. There is no per-folder setup for `MTR小车`, `me`, or any other collection.
+
+Expected flow:
+
+```text
+Chrome Connector saves paper in Zotero
+-> Zotero creates the item in the selected collection
+-> ZotMoov moves the PDF to ZoteroSync\ZoteroPapers
+-> Zotero changes the attachment into a linked file
+-> Zotero syncs item metadata and collection membership
+-> OneDrive syncs the PDF file
+-> the other computer sees the item and can open the PDF
+```
+
+## Verification
+
+Run the script:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\Verify_Zotero_OneDrive_Setup.ps1"
+```
+
+It checks:
+
+- Zotero profile detection
+- `ZoteroPapers` folder
+- ZotMoov XPI file
+- Zotero `user.js` preferences
+- ZotMoov registration in `extensions.json`
+- ZotMoov enabled/visible state
+
+Run the tests for the setup scripts:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\tests\ZoteroSyncSetup.Tests.ps1"
+```
+
+## Test The Workflow
+
+On computer A:
+
+1. Open Zotero.
+2. Create a temporary collection such as `ZoteroSync Test`.
+3. Save one paper with the Chrome Zotero Connector while Zotero is open.
+4. Wait until the PDF appears in `ZoteroSync\ZoteroPapers`.
+5. Click Zotero sync.
+
+On computer B:
+
+1. Wait for OneDrive to finish syncing.
+2. Open Zotero and click sync.
+3. Confirm the test collection and item appear.
+4. Open the PDF from Zotero.
+
+Repeat in the opposite direction to confirm both computers can add papers.
 
 ## Important Rules
 
 - Do not put `zotero.sqlite` in OneDrive.
-- Do not sync the whole Zotero data directory with OneDrive.
-- Do not commit PDFs to this repository.
+- Do not sync the whole Zotero data directory through OneDrive.
+- Do not commit PDFs to GitHub.
 - Do not set Zotero's linked attachment base directory to `Attachments\ZoteroStorage`.
 - The correct linked attachment base directory is `ZoteroSync\ZoteroPapers`.
+- Linked files are intended for My Library. Group library behavior is different and should not be used as the main workflow here.
 
-## Quick Verification
-
-Check ZotMoov settings:
-
-```powershell
-Select-String -LiteralPath "$env:APPDATA\Zotero\Zotero\Profiles\9mp735jv.default\user.js" -Pattern 'baseAttachmentPath|zotmoov'
-```
-
-Check the OneDrive PDF folder:
-
-```powershell
-Get-ChildItem -LiteralPath "<LOCAL_ONEDRIVE_ROOT>\ZoteroSync\ZoteroPapers" -Filter '*.pdf' | Measure-Object
-```
-
-After saving a paper with the Chrome Connector, the PDF should appear in `ZoteroSync\ZoteroPapers`.
+More detail is in [Zotero_Second_Computer_Setup.md](Zotero_Second_Computer_Setup.md) and [docs/Automatic_Zotero_OneDrive_Workflow.md](docs/Automatic_Zotero_OneDrive_Workflow.md).
