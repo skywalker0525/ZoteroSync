@@ -24,6 +24,9 @@ ZoteroSync
 |-- tests
 |   `-- ZoteroSyncSetup.Tests.ps1
 |-- Apply_Zotero_OneDrive_Setup.ps1
+|-- Bootstrap_ZoteroSync_From_GitHub.ps1
+|-- Test_ZoteroSync_Acceptance_Precheck.ps1
+|-- Test_Zotero_Runtime_Smoke.ps1
 |-- Verify_Zotero_OneDrive_Setup.ps1
 |-- zotero-onedrive-settings.json
 |-- Zotero_Second_Computer_Setup.md
@@ -54,6 +57,16 @@ GitHub handles:
 GitHub does not track PDFs.
 
 ## Setup On Each Computer
+
+Recommended GitHub bootstrap path for a new computer:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Bootstrap_ZoteroSync_From_GitHub.ps1 -OneDriveRoot "<LOCAL_ONEDRIVE_ROOT>" -ComputerRole B
+```
+
+If the `ZoteroSync` folder does not exist, the bootstrap script clones `https://github.com/skywalker0525/ZoteroSync.git`. If it already exists, it pulls the latest `master`. Then it closes Zotero if needed, runs setup, opens Zotero once to register ZotMoov, runs verification, runs the runtime smoke test, and writes an acceptance precheck report.
+
+Manual setup path:
 
 1. Install Zotero and open it once, then close Zotero.
 2. Sign in to the same OneDrive account and make sure this folder exists locally.

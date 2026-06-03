@@ -14,6 +14,8 @@ The user opens Zotero and saves papers through the Chrome Zotero Connector. The 
 
 ## Setup Behavior
 
+`Bootstrap_ZoteroSync_From_GitHub.ps1` is the new-computer entry point. It clones or updates the GitHub repository under the local OneDrive root, closes Zotero if needed, runs setup, opens Zotero once so Zotero registers sideloaded extensions, closes Zotero, then runs verification and local acceptance checks.
+
 `Apply_Zotero_OneDrive_Setup.ps1` installs ZotMoov into the active Zotero profile, writes the linked attachment base directory and ZotMoov preferences, and refreshes Zotero extension cache files so Zotero registers the plugin on next launch. It also writes extension-manager preferences to avoid sideloaded plugin auto-disable.
 
 `Verify_Zotero_OneDrive_Setup.ps1` validates the local profile after Zotero has been opened once. It checks the PDF folder, ZotMoov XPI, `user.js`, and `extensions.json` registration state.

@@ -185,6 +185,22 @@ user_pref("extensions.unrelated.keep", true);
       $gitignore = Get-Content -LiteralPath (Join-Path $repoRoot '.gitignore') -Raw
       Assert-True -Condition ($gitignore -match 'AcceptanceReports/') -Message 'Acceptance reports must be ignored by Git.'
     }
+  },
+  @{
+    Name = 'GitHub bootstrap script clones or updates the repo and runs local checks'
+    Run = {
+      $scriptPath = Join-Path $repoRoot 'Bootstrap_ZoteroSync_From_GitHub.ps1'
+      Assert-True -Condition (Test-Path -LiteralPath $scriptPath) -Message 'GitHub bootstrap script is missing.'
+      $content = Get-Content -LiteralPath $scriptPath -Raw
+      Assert-True -Condition ($content -match 'https://github\.com/skywalker0525/ZoteroSync\.git') -Message 'Bootstrap script must use the ZoteroSync GitHub remote.'
+      Assert-True -Condition ($content -match 'git clone') -Message 'Bootstrap script must clone the repo when missing.'
+      Assert-True -Condition ($content -match 'git pull') -Message 'Bootstrap script must update the repo when present.'
+      Assert-True -Condition ($content -match 'Apply_Zotero_OneDrive_Setup\.ps1') -Message 'Bootstrap script must run setup.'
+      Assert-True -Condition ($content -match 'Verify_Zotero_OneDrive_Setup\.ps1') -Message 'Bootstrap script must run verifier.'
+      Assert-True -Condition ($content -match 'Test_Zotero_Runtime_Smoke\.ps1') -Message 'Bootstrap script must run runtime smoke test.'
+      Assert-True -Condition ($content -match 'Test_ZoteroSync_Acceptance_Precheck\.ps1') -Message 'Bootstrap script must run acceptance precheck.'
+      Assert-True -Condition ($content -notmatch 'Read-Host') -Message 'Bootstrap script should not require an interactive prompt.'
+    }
   }
 )
 

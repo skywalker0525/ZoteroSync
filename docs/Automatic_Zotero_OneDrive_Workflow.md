@@ -58,6 +58,8 @@ Each computer must have:
 - ZotMoov installed and enabled
 - linked attachment base directory set to local `ZoteroSync\ZoteroPapers`
 
+`Bootstrap_ZoteroSync_From_GitHub.ps1` is the recommended new-computer entry point. It clones or updates the repository from GitHub, closes Zotero if needed, runs setup, opens Zotero once to register ZotMoov, closes Zotero, and runs the verifier, runtime smoke test, and acceptance precheck.
+
 `Apply_Zotero_OneDrive_Setup.ps1` configures the local Zotero profile. `Verify_Zotero_OneDrive_Setup.ps1` checks that the profile is ready. `Test_Zotero_Runtime_Smoke.ps1` starts Zotero if needed and verifies that the local Connector server is responding, My Library is available, and ZotMoov is registered and enabled. `Test_ZoteroSync_Acceptance_Precheck.ps1` runs both local checks and writes an ignored machine-specific report with the Git commit, PDF folder, PDF count, and check output.
 
 ## Test Procedure

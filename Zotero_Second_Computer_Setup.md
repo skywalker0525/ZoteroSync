@@ -32,6 +32,7 @@ OneDrive
     |-- tests
     |   `-- ZoteroSyncSetup.Tests.ps1
     |-- Apply_Zotero_OneDrive_Setup.ps1
+    |-- Bootstrap_ZoteroSync_From_GitHub.ps1
     |-- Test_Zotero_Runtime_Smoke.ps1
     |-- Test_ZoteroSync_Acceptance_Precheck.ps1
     |-- Verify_Zotero_OneDrive_Setup.ps1
@@ -67,6 +68,26 @@ ZoteroSync\ZoteroPapers
 The PDF folder is allowed to be empty. That supports a fresh setup where old PDFs are not being backfilled.
 
 ## Setup Steps
+
+### Recommended: GitHub Bootstrap
+
+Install Zotero and sign in to OneDrive first. Then run this from a folder that already has the repository, or from a freshly cloned copy:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\Bootstrap_ZoteroSync_From_GitHub.ps1" -OneDriveRoot "<LOCAL_ONEDRIVE_ROOT>" -ComputerRole B
+```
+
+The bootstrap script:
+
+- clones `https://github.com/skywalker0525/ZoteroSync.git` into `<LOCAL_ONEDRIVE_ROOT>\ZoteroSync` if missing
+- runs `git pull --ff-only` if the folder already exists
+- closes Zotero if needed
+- runs `Apply_Zotero_OneDrive_Setup.ps1`
+- opens Zotero once so it registers ZotMoov
+- closes Zotero
+- runs verifier, runtime smoke test, and acceptance precheck
+
+### Manual Setup
 
 1. Let OneDrive finish syncing the whole `ZoteroSync` folder.
 2. Install Zotero or open Zotero once, then close Zotero.
