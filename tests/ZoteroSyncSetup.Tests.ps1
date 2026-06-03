@@ -158,6 +158,18 @@ user_pref("extensions.unrelated.keep", true);
         Remove-Item -LiteralPath $root -Recurse -Force
       }
     }
+  },
+  @{
+    Name = 'Runtime smoke test script checks Zotero connector and ZotMoov registration'
+    Run = {
+      $scriptPath = Join-Path $repoRoot 'Test_Zotero_Runtime_Smoke.ps1'
+      Assert-True -Condition (Test-Path -LiteralPath $scriptPath) -Message 'Runtime smoke test script is missing.'
+      $content = Get-Content -LiteralPath $scriptPath -Raw
+      Assert-True -Condition ($content -match '/connector/ping') -Message 'Runtime smoke test must ping Zotero Connector server.'
+      Assert-True -Condition ($content -match '/connector/getSelectedCollection') -Message 'Runtime smoke test must inspect selected collection targets.'
+      Assert-True -Condition ($content -match 'zotmoov@wileyy\.com') -Message 'Runtime smoke test must verify ZotMoov registration.'
+      Assert-True -Condition ($content -match 'My Library') -Message 'Runtime smoke test must verify My Library targets.'
+    }
   }
 )
 

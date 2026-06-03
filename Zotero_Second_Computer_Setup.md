@@ -32,6 +32,7 @@ OneDrive
     |-- tests
     |   `-- ZoteroSyncSetup.Tests.ps1
     |-- Apply_Zotero_OneDrive_Setup.ps1
+    |-- Test_Zotero_Runtime_Smoke.ps1
     |-- Verify_Zotero_OneDrive_Setup.ps1
     |-- zotero-onedrive-settings.json
     |-- Zotero_Second_Computer_Setup.md
@@ -88,9 +89,15 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "D:\OneDrive - The Unive
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "<LOCAL_ONEDRIVE_ROOT>\ZoteroSync\Verify_Zotero_OneDrive_Setup.ps1"
 ```
 
-7. Open Zotero.
-8. Log in to the same zotero.org account.
-9. Enable Zotero automatic sync for library data.
+7. Run the runtime smoke test:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "<LOCAL_ONEDRIVE_ROOT>\ZoteroSync\Test_Zotero_Runtime_Smoke.ps1"
+```
+
+8. Open Zotero.
+9. Log in to the same zotero.org account.
+10. Enable Zotero automatic sync for library data.
 
 ## Daily Automatic Use
 
@@ -122,6 +129,14 @@ Check the PowerShell tests:
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\tests\ZoteroSyncSetup.Tests.ps1"
 ```
+
+Check runtime behavior after Zotero has been configured:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\Test_Zotero_Runtime_Smoke.ps1"
+```
+
+This starts Zotero if needed, confirms the local Connector server responds, confirms My Library is available for item/file saves, and confirms ZotMoov is registered and enabled.
 
 ## If ZotMoov Does Not Appear
 

@@ -71,7 +71,13 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "<LOCAL_ONEDRIVE_ROOT>\Z
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "<LOCAL_ONEDRIVE_ROOT>\ZoteroSync\Verify_Zotero_OneDrive_Setup.ps1"
 ```
 
-7. Open Zotero, sign in to the same zotero.org account, and enable automatic sync.
+7. Run the runtime smoke test:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "<LOCAL_ONEDRIVE_ROOT>\ZoteroSync\Test_Zotero_Runtime_Smoke.ps1"
+```
+
+8. Open Zotero, sign in to the same zotero.org account, and enable automatic sync.
 
 ## Daily Use
 
@@ -113,6 +119,14 @@ Run the tests for the setup scripts:
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\tests\ZoteroSyncSetup.Tests.ps1"
 ```
+
+Run the runtime smoke test after Zotero has been configured:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\Test_Zotero_Runtime_Smoke.ps1"
+```
+
+The smoke test starts Zotero if needed, pings the local Zotero Connector server, confirms My Library is available, and confirms ZotMoov is registered and enabled.
 
 ## Test The Workflow
 
