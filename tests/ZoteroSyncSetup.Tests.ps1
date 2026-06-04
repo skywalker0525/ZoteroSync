@@ -172,6 +172,177 @@ user_pref("extensions.unrelated.keep", true);
     }
   },
   @{
+    Name = 'Get-DuplicateFileHashGroups finds matching PDF content'
+    Run = {
+      $root = New-TestDirectory
+      try {
+        Set-Content -LiteralPath (Join-Path $root 'paper-a.pdf') -Value 'same-content' -Encoding UTF8
+        Set-Content -LiteralPath (Join-Path $root 'paper-b.pdf') -Value 'same-content' -Encoding UTF8
+        Set-Content -LiteralPath (Join-Path $root 'paper-c.pdf') -Value 'different-content' -Encoding UTF8
+
+        $groups = @(Get-DuplicateFileHashGroups -Path $root -Filter '*.pdf')
+
+        Assert-Equal -Actual $groups.Count -Expected 1 -Message 'Expected one duplicate PDF hash group.'
+        Assert-Equal -Actual $groups[0].Count -Expected 2 -Message 'Duplicate group should contain two files.'
+        Assert-True -Condition (($groups[0].Files | Where-Object { $_.Name -eq 'paper-a.pdf' }) -and ($groups[0].Files | Where-Object { $_.Name -eq 'paper-b.pdf' })) -Message 'Duplicate group should include both matching PDFs.'
+      }
+      finally {
+        Remove-Item -LiteralPath $root -Recurse -Force
+      }
+    }
+  },
+  @{
+    Name = 'Find-DuplicateZoteroItemGroups recommends richer metadata record'
+    Run = {
+      $items = @(
+        [PSCustomObject]@{
+          Key = 'THXMEW2A'
+          Title = 'Deep learning-enhanced smart ground robotic system for automated structural damage inspection and mapping'
+          DOI = '10.1016/j.autcon.2024.105951'
+          Url = 'https://example.test/full'
+          AttachmentPath = 'D:\OneDrive\ZoteroSync\ZoteroPapers\Ge.pdf'
+          CreatorCount = @(2)
+        },
+        [PSCustomObject]@{
+          Key = '7C28TJC9'
+          Title = 'Deep learning-enhanced smart ground robotic system for automated structural damage inspection and ma'
+          DOI = $null
+          Url = $null
+          AttachmentPath = 'D:\OneDrive\ZoteroSync\ZoteroPapers\Ge.pdf'
+          CreatorCount = 2
+        },
+        [PSCustomObject]@{
+          Key = 'YBJ7MMZW'
+          Title = 'Parallel OctoMapping: A Scalable Framework for Enhanced Path Planning in Autonomous Navigation'
+          DOI = $null
+          Url = $null
+          AttachmentPath = 'D:\OneDrive\ZoteroSync\ZoteroPapers\Mao.pdf'
+          CreatorCount = 1
+        }
+      )
+
+      $groups = @(Find-DuplicateZoteroItemGroups -Items @(,$items))
+
+      Assert-Equal -Actual $groups.Count -Expected 1 -Message 'Expected one duplicate Zotero item group.'
+      Assert-Equal -Actual $groups[0].KeepKey -Expected 'THXMEW2A' -Message 'Richer metadata item should be kept.'
+      Assert-True -Condition ($groups[0].DeleteKeys -contains '7C28TJC9') -Message 'Sparse duplicate should be marked for deletion.'
+    }
+  },
+  @{
+    Name = 'Find-DuplicateZoteroItemGroups ignores same item in multiple collections'
+    Run = {
+      $items = @(
+        [PSCustomObject]@{
+          Key = 'HEIJEL6E'
+          Title = 'Event-Based Vision: A Survey'
+          DOI = '10.1109/TPAMI.2020.3008413'
+          Url = 'https://example.test/event'
+          AttachmentPath = 'storage:Gallego et al. - 2022 - Event-Based Vision A Survey.pdf'
+          CreatorCount = 11
+          CollectionName = 'underwater apriltag'
+        },
+        [PSCustomObject]@{
+          Key = 'HEIJEL6E'
+          Title = 'Event-Based Vision: A Survey'
+          DOI = '10.1109/TPAMI.2020.3008413'
+          Url = 'https://example.test/event'
+          AttachmentPath = 'storage:Gallego et al. - 2022 - Event-Based Vision A Survey.pdf'
+          CreatorCount = 11
+          CollectionName = 'event camera'
+        }
+      )
+
+      $groups = @(Find-DuplicateZoteroItemGroups -Items $items)
+
+      Assert-Equal -Actual $groups.Count -Expected 0 -Message 'A single item in multiple collections should not be a duplicate.'
+    }
+  },
+  @{
+    Name = 'Duplicate finder script reports file and Zotero item duplicate checks'
+    Run = {
+      $scriptPath = Join-Path $repoRoot 'Find_Zotero_Duplicates.ps1'
+      Assert-True -Condition (Test-Path -LiteralPath $scriptPath) -Message 'Duplicate finder script is missing.'
+      $content = Get-Content -LiteralPath $scriptPath -Raw
+      Assert-True -Condition ($content -match 'Get-DuplicateFileHashGroups') -Message 'Duplicate finder must check linked PDF file hashes.'
+      Assert-True -Condition ($content -match 'Find-DuplicateZoteroItemGroups') -Message 'Duplicate finder must check duplicate Zotero items.'
+      Assert-True -Condition ($content -match 'zotero\.sqlite') -Message 'Duplicate finder must document or use the local Zotero database path.'
+      Assert-True -Condition ($content -match 'CollectionID') -Message 'Duplicate finder must support stable collection ID checks.'
+      Assert-True -Condition ($content -match 'iaSelf\.path') -Message 'Duplicate finder must read standalone attachment paths.'
+
+      $root = New-TestDirectory
+      try {
+        Set-Content -LiteralPath (Join-Path $root 'paper-a.pdf') -Value 'same-content' -Encoding UTF8
+        Set-Content -LiteralPath (Join-Path $root 'paper-b.pdf') -Value 'same-content' -Encoding UTF8
+        $missingDb = Join-Path $root 'missing-zotero.sqlite'
+
+        $output = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $scriptPath -LinkedPdfDirectory $root -ZoteroSqlitePath $missingDb -AsJson
+        if ($LASTEXITCODE -ne 0) {
+          throw "Duplicate finder script failed with exit code $LASTEXITCODE"
+        }
+
+        $json = ($output -join "`n") | ConvertFrom-Json
+        Assert-Equal -Actual @($json.DuplicatePdfHashGroups).Count -Expected 1 -Message 'Duplicate finder should report one PDF hash duplicate group.'
+      }
+      finally {
+        Remove-Item -LiteralPath $root -Recurse -Force
+      }
+    }
+  },
+  @{
+    Name = 'Test-ZoteroConnectorSelectedLibrary accepts localized My Library target'
+    Run = {
+      $selected = [PSCustomObject]@{
+        libraryID = 1
+        libraryName = '我的文库'
+        libraryEditable = $true
+        filesEditable = $true
+        targets = @(
+          [PSCustomObject]@{
+            id = 'L1'
+            name = '我的文库'
+            filesEditable = $true
+            level = 0
+          },
+          [PSCustomObject]@{
+            id = 'C15'
+            name = 'MTR小车'
+            filesEditable = $true
+            level = 1
+          }
+        )
+      }
+
+      Assert-True -Condition (Test-ZoteroConnectorSelectedLibrary -SelectedCollection $selected) -Message 'Localized My Library target should be accepted.'
+    }
+  },
+  @{
+    Name = 'Test-ZoteroConnectorSelectedLibrary rejects group library selection'
+    Run = {
+      $selected = [PSCustomObject]@{
+        libraryID = 2
+        libraryName = 'ICORR_2025'
+        libraryEditable = $true
+        filesEditable = $true
+        targets = @(
+          [PSCustomObject]@{
+            id = 'L1'
+            name = '我的文库'
+            filesEditable = $true
+            level = 0
+          },
+          [PSCustomObject]@{
+            id = 'L2'
+            name = 'ICORR_2025'
+            filesEditable = $true
+            level = 0
+          }
+        )
+      }
+
+      Assert-True -Condition (-not (Test-ZoteroConnectorSelectedLibrary -SelectedCollection $selected)) -Message 'Group library selection should be rejected.'
+    }
+  },
+  @{
     Name = 'Runtime smoke test script checks Zotero connector and ZotMoov registration'
     Run = {
       $scriptPath = Join-Path $repoRoot 'Test_Zotero_Runtime_Smoke.ps1'
@@ -180,7 +351,8 @@ user_pref("extensions.unrelated.keep", true);
       Assert-True -Condition ($content -match '/connector/ping') -Message 'Runtime smoke test must ping Zotero Connector server.'
       Assert-True -Condition ($content -match '/connector/getSelectedCollection') -Message 'Runtime smoke test must inspect selected collection targets.'
       Assert-True -Condition ($content -match 'zotmoov@wileyy\.com') -Message 'Runtime smoke test must verify ZotMoov registration.'
-      Assert-True -Condition ($content -match 'My Library') -Message 'Runtime smoke test must verify My Library targets.'
+      Assert-True -Condition ($content -match 'Test-ZoteroConnectorSelectedLibrary') -Message 'Runtime smoke test must use locale-independent My Library validation.'
+      Assert-True -Condition ($content -notmatch "targetNames\s*=|targetNames\s+-notcontains\s+'My Library'") -Message 'Runtime smoke test must not hard-code English target names.'
     }
   },
   @{

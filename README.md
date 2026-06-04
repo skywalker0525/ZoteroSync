@@ -25,6 +25,7 @@ ZoteroSync
 |   `-- ZoteroSyncSetup.Tests.ps1
 |-- Apply_Zotero_OneDrive_Setup.ps1
 |-- Bootstrap_ZoteroSync_From_GitHub.ps1
+|-- Find_Zotero_Duplicates.ps1
 |-- Test_ZoteroSync_Acceptance_Precheck.ps1
 |-- Test_Zotero_Runtime_Smoke.ps1
 |-- Verify_Zotero_OneDrive_Setup.ps1
@@ -154,6 +155,29 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\Test_ZoteroSync_Accep
 ```
 
 Use `-ComputerRole B` on the other computer. The precheck runs the setup verifier and runtime smoke test, records the Git commit under test, and writes a local ignored report under `AcceptanceReports`.
+
+## Duplicate Checks
+
+Check linked PDFs for identical file content:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\Find_Zotero_Duplicates.ps1"
+```
+
+Without `-CollectionID`, the script scans all Zotero collection memberships and can catch duplicates that sit in different collections. Check a specific Zotero collection by stable collection ID:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\Find_Zotero_Duplicates.ps1" -CollectionID 15
+```
+
+For this library, collection ID `15` is `MTR小车`. The duplicate finder reports:
+
+- `DuplicatePdfHashGroups`: linked PDF files with identical SHA256 hashes.
+- `DuplicateZoteroItemGroups`: Zotero items that share the same linked PDF path, with `KeepKey` and `DeleteKeys` suggestions.
+
+If the same Zotero item appears in multiple collections, it is not reported as a duplicate. Only distinct item keys are considered duplicates.
+
+The script is read-only. It does not delete Zotero items and does not edit `zotero.sqlite`. Delete duplicate Zotero items from the Zotero UI, then sync Zotero. Linked PDFs remain ignored by Git and synced by OneDrive.
 
 ## Test The Workflow
 

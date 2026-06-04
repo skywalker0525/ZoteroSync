@@ -189,6 +189,136 @@ function Get-LinkedPdfFolderStatus {
   }
 }
 
+function Get-DuplicateFileHashGroups {
+  param(
+    [Parameter(Mandatory=$true)][string]$Path,
+    [Parameter(Mandatory=$false)][string]$Filter = '*.pdf'
+  )
+
+  if (-not (Test-Path -LiteralPath $Path)) {
+    throw "Folder does not exist: $Path"
+  }
+
+  $fileHashes = Get-ChildItem -LiteralPath $Path -Filter $Filter -File -Force -ErrorAction SilentlyContinue | ForEach-Object {
+    $hash = Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256
+    [PSCustomObject]@{
+      Hash = $hash.Hash
+      Name = $_.Name
+      FullName = $_.FullName
+      Length = $_.Length
+    }
+  }
+
+  $fileHashes | Group-Object Hash | Where-Object { $_.Count -gt 1 } | ForEach-Object {
+    [PSCustomObject]@{
+      Hash = $_.Name
+      Count = $_.Count
+      Files = @($_.Group | Sort-Object Name)
+    }
+  }
+}
+
+function Get-ZoteroDuplicateItemKey {
+  param(
+    [Parameter(Mandatory=$true)]$Item
+  )
+
+  $attachmentPath = [string](Get-FirstValue -Value $Item.AttachmentPath)
+  if (-not [string]::IsNullOrWhiteSpace($attachmentPath)) {
+    return 'attachment:' + $attachmentPath.Trim().ToLowerInvariant()
+  }
+
+  $doi = [string](Get-FirstValue -Value $Item.DOI)
+  if (-not [string]::IsNullOrWhiteSpace($doi)) {
+    return 'doi:' + $doi.Trim().ToLowerInvariant()
+  }
+
+  $title = [string](Get-FirstValue -Value $Item.Title)
+  if (-not [string]::IsNullOrWhiteSpace($title)) {
+    $normalizedTitle = ($title.Trim().ToLowerInvariant() -replace '[^a-z0-9]+', ' ')
+    return 'title:' + ($normalizedTitle -replace '\s+', ' ').Trim()
+  }
+
+  ''
+}
+
+function Get-FirstValue {
+  param(
+    [Parameter(Mandatory=$false)]$Value
+  )
+
+  @($Value | Where-Object { $null -ne $_ } | Select-Object -First 1)[0]
+}
+
+function Get-ZoteroItemMetadataScore {
+  param(
+    [Parameter(Mandatory=$true)]$Item
+  )
+
+  $score = 0
+  if (-not [string]::IsNullOrWhiteSpace([string](Get-FirstValue -Value $Item.DOI))) {
+    $score += 10000
+  }
+  if (-not [string]::IsNullOrWhiteSpace([string](Get-FirstValue -Value $Item.Url))) {
+    $score += 5000
+  }
+  $score += ([string](Get-FirstValue -Value $Item.Title)).Length
+
+  $creatorCount = Get-FirstValue -Value $Item.CreatorCount
+  if ($null -ne $creatorCount) {
+    $parsedCreatorCount = 0
+    if ([int]::TryParse([string]$creatorCount, [ref]$parsedCreatorCount)) {
+      $score += ($parsedCreatorCount * 100)
+    }
+  }
+
+  $score
+}
+
+function Find-DuplicateZoteroItemGroups {
+  param(
+    [Parameter(Mandatory=$true)]$Items
+  )
+
+  $flatItems = @($Items) | ForEach-Object {
+    if ($_ -is [System.Array]) {
+      $_
+    } else {
+      @($_)
+    }
+  }
+
+  $keyedItems = @($flatItems) | ForEach-Object {
+    $duplicateKey = Get-ZoteroDuplicateItemKey -Item $_
+    if (-not [string]::IsNullOrWhiteSpace($duplicateKey)) {
+      [PSCustomObject]@{
+        DuplicateKey = $duplicateKey
+        Item = $_
+        Score = Get-ZoteroItemMetadataScore -Item $_
+      }
+    }
+  }
+
+  $keyedItems | Group-Object DuplicateKey | ForEach-Object {
+    $distinctGroup = @($_.Group | Group-Object { $_.Item.Key } | ForEach-Object {
+      $_.Group | Sort-Object @{ Expression = 'Score'; Descending = $true } | Select-Object -First 1
+    })
+    if ($distinctGroup.Count -ge 2) {
+      $ranked = @($distinctGroup | Sort-Object @{ Expression = 'Score'; Descending = $true }, @{ Expression = { $_.Item.Key }; Descending = $false })
+      $keep = $ranked | Select-Object -First 1
+      $delete = @($ranked | Select-Object -Skip 1)
+
+      [PSCustomObject]@{
+        DuplicateKey = $_.Name
+        Count = $distinctGroup.Count
+        KeepKey = $keep.Item.Key
+        DeleteKeys = @($delete | ForEach-Object { $_.Item.Key })
+        Items = @($ranked | ForEach-Object { $_.Item })
+      }
+    }
+  }
+}
+
 function Test-ZoteroProcessClosed {
   $zoteroProcesses = Get-Process | Where-Object { $_.ProcessName -like 'zotero*' }
   if ($zoteroProcesses) {
@@ -231,13 +361,36 @@ function Get-ZoteroSyncStatus {
   }
 }
 
+function Test-ZoteroConnectorSelectedLibrary {
+  param(
+    [Parameter(Mandatory=$true)]$SelectedCollection
+  )
+
+  if (-not ($SelectedCollection.libraryEditable -and $SelectedCollection.filesEditable)) {
+    return $false
+  }
+
+  if ($SelectedCollection.libraryID -ne 1) {
+    return $false
+  }
+
+  $myLibraryTarget = @($SelectedCollection.targets) | Where-Object {
+    $_.id -eq 'L1' -and $_.filesEditable -and $_.level -eq 0
+  } | Select-Object -First 1
+
+  [bool]$myLibraryTarget
+}
+
 Export-ModuleMember -Function `
   Find-ZoteroProfileDirectory, `
+  Find-DuplicateZoteroItemGroups, `
+  Get-DuplicateFileHashGroups, `
   Get-ZoteroAddonRegistration, `
   Get-LinkedPdfFolderStatus, `
   Get-ZoteroSyncPreferences, `
   Get-ZoteroSyncStatus, `
   New-UserPrefLine, `
   Reset-ZoteroAddonCache, `
+  Test-ZoteroConnectorSelectedLibrary, `
   Test-ZoteroProcessClosed, `
   Update-ZoteroUserJs

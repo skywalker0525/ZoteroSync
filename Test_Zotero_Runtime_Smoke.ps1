@@ -73,13 +73,9 @@ if (-not $ping) {
 }
 
 $selected = Invoke-ZoteroConnectorPost -Endpoint '/connector/getSelectedCollection'
-$targetNames = @($selected.targets | ForEach-Object { $_.name })
 
-if ($targetNames -notcontains 'My Library') {
-  throw 'Zotero Connector targets do not include My Library.'
-}
-if (-not ($selected.libraryEditable -and $selected.filesEditable)) {
-  throw 'The selected Zotero library is not editable or files are not editable.'
+if (-not (Test-ZoteroConnectorSelectedLibrary -SelectedCollection $selected)) {
+  throw 'The selected Zotero target must be an editable My Library collection with editable files.'
 }
 
 [PSCustomObject]@{
@@ -89,7 +85,7 @@ if (-not ($selected.libraryEditable -and $selected.filesEditable)) {
   ConnectorPing = 'OK'
   SelectedLibrary = $selected.libraryName
   SelectedCollection = $selected.name
-  TargetCount = $targetNames.Count
+  TargetCount = @($selected.targets).Count
   ZotMoovVersion = $status.AddonVersion
   LinkedAttachmentBaseDirectory = $baseDir
 } | Format-List
